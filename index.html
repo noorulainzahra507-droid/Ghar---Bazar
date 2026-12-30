@@ -1,0 +1,74 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07823f">
+<link rel="manifest" href="manifest.json">
+<title>Ghar Bazar Hasilpur</title>
+<style>
+body{font-family:Arial;background:#f2f2f2;margin:0}
+.top{background:#07823f;color:#fff;text-align:center;padding:25px 15px}
+.top h1{font-size:34px;margin:5px}
+.call{display:block;background:#fff;color:#07823f;padding:15px;border-radius:12px;font-weight:bold;font-size:20px;text-decoration:none;margin-top:12px}
+.install{width:100%;background:#ff9800;color:#fff;padding:16px;border:none;border-radius:12px;font-size:19px;font-weight:bold;margin-top:12px}
+.card{background:#fff;margin:15px;padding:20px;border-radius:18px}
+input,textarea,select{width:100%;padding:14px;margin:6px 0 14px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box;font-size:16px;background:#fff}
+.green{width:100%;background:#07823f;color:#fff;padding:16px;border:none;border-radius:12px;font-size:18px;font-weight:bold;margin:8px 0}
+.tabs button{padding:10px;border:none;border-radius:10px;background:#ddd;font-weight:bold;margin:2px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #eee}
+.qty button{width:34px;height:34px;border:none;border-radius:50%;background:#07823f;color:#fff;font-size:18px}
+.order{width:100%;background:#25D366;color:#fff;padding:16px;border:none;border-radius:12px;font-size:18px;font-weight:bold}
+</style></head><body>
+<div class="top"><h1>Ghar Bazar Hasilpur</h1>
+<p>Grocery aur Medicine ghar bethay mangwao</p>
+<p>Minimum order Rs 1,000 | City delivery Rs 100</p>
+<p>Subah 9 se Raat 10 baje tak</p>
+<a class="call" href="tel:03291915789">Call Karein: 0329 1915789</a>
+<button class="install" id="installBtn">App Install Karein - Free</button></div>
+<div class="card"><h2>Cheez Dhundein</h2>
+<input id="s" placeholder="atta, panadol, sabun" oninput="show()">
+<button class="green" onclick="c='Package';show()">Monthly Rashan Package</button>
+<div class="tabs">
+<button onclick="c='All';show()">Sab</button>
+<button onclick="c='Grocery';show()">Grocery</button>
+<button onclick="c='Medicine';show()">Medicine</button>
+<button onclick="c='Sabun';show()">Sabun</button>
+</div><div id="list"></div></div>
+<div class="card"><h2>Apki Maloomat</h2>
+<input id="n" placeholder="Apka naam"><input id="p" placeholder="Mobile number">
+<textarea id="a" placeholder="Ghar ka address"></textarea>
+<button class="green" onclick="loc()">Meri Location Lein</button><p id="lt"></p>
+<select id="area" onchange="show()">
+<option value="100">City ke andar - Delivery Rs 100</option>
+<option value="200">City se bahar - Delivery Rs 200</option>
+<option value="0">Khud le jaunga - Rs 0</option></select>
+<h3>Delivery kab chahiye?</h3>
+<select id="time"><option>Abhi</option><option>Aaj sham ko</option><option>Kal subah</option></select>
+<h3>Payment?</h3>
+<select id="pay"><option>Cash on Delivery</option><option>JazzCash</option><option>EasyPaisa</option></select>
+<h3>Total: Rs <span id="t">0</span></h3>
+<button class="order" onclick="ord()">WhatsApp par Order Karein</button></div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+var deferred=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+document.getElementById('installBtn').onclick=function(){
+if(deferred){deferred.prompt();}
+else{alert('Chrome ke 3 dots dabao, phir Install App dabao');}};
+var c='All',L='';
+var d="Atta 10kg,1750,Grocery|Cheeni 1kg,130,Grocery|Ghee 1kg,480,Grocery|Doodh 1 Liter,180,Grocery|Maida 1kg,170,Grocery|Besan 1kg,300,Grocery|Chawal 1kg,216,Grocery|Daal Masoor 1kg,266,Grocery|Daal Moong 1kg,349,Grocery|Anday 1 Dozen,310,Grocery|Chicken 1kg,394,Grocery|Aloo 1kg,59,Grocery|Pyaz 1kg,104,Grocery|Chai Patti,447,Grocery|Panadol,38,Medicine|Panadol Extra,63,Medicine|Disprin,35,Medicine|Arinac,80,Medicine|ORS,30,Medicine|Safeguard Sabun,175,Sabun|Lux Sabun,150,Sabun|Surf Excel 500g,295,Sabun|Shampoo,250,Sabun|Monthly Rashan Package,8500,Package|Monthly Package Bara,15000,Package";
+var it=d.split('|').map(function(x){var y=x.split(',');return{name:y[0],price:+y[1],cat:y[2],qty:0}});
+function show(){var q=document.getElementById('s').value.toLowerCase(),h='',tt=0;
+it.forEach(function(x,i){tt+=x.price*x.qty;
+if((c=='All'||c==x.cat)&&x.name.toLowerCase().indexOf(q)>-1)
+h+='<div class="item"><div><b>'+x.name+'</b><br>Rs '+x.price+'</div><div class="qty"><button onclick="ch('+i+',-1)">-</button> '+x.qty+' <button onclick="ch('+i+',1)">+</button></div></div>'});
+document.getElementById('list').innerHTML=h;
+document.getElementById('t').innerHTML=tt+ +document.getElementById('area').value}
+function ch(i,v){it[i].qty=Math.max(0,it[i].qty+v);show()}
+function loc(){navigator.geolocation.getCurrentPosition(function(p){L='https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude;document.getElementById('lt').innerHTML='Location lag gayi'})}
+function ord(){var m='Ghar Bazar Order:%0A',tt=0;
+it.forEach(function(x){if(x.qty){m+=x.name+' x '+x.qty+' = Rs '+(x.price*x.qty)+'%0A';tt+=x.price*x.qty}});
+if(!tt)return alert('Cheez chuno');
+var del=+document.getElementById('area').value;
+m+='Total Rs '+(tt+del)+'%0ANaam: '+document.getElementById('n').value+'%0ANumber: '+document.getElementById('p').value+'%0APata: '+document.getElementById('a').value+'%0ALocation: '+L+'%0ADelivery: '+document.getElementById('time').value+'%0APayment: '+document.getElementById('pay').value;
+window.open('https://wa.me/923291915789?text='+m)}
+show();
+</script></body></html>
