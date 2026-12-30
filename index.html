@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghar Bazar Hasilpur</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body{font-family:Arial;margin:0;background:#f4f4f4;padding-bottom:75px}
+header{background:#0a7a42;color:#fff;padding:20px;text-align:center}
+.box{background:#fff;margin:12px;padding:15px;border-radius:12px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eee}
+button{background:#0a7a42;color:#fff;border:0;padding:7px 13px;border-radius:8px;font-size:16px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;box-sizing:border-box;font-size:16px}
+.big{width:100%;padding:15px;font-size:17px;margin:6px 0}
+#orderBtn{background:#25D366}
+.call{background:#fff;color:#0a7a42;display:block;padding:12px;border-radius:8px;text-decoration:none;font-weight:bold}
+.price{color:#0a7a42;font-weight:bold}
+.rateInput{width:90px;padding:6px;margin:4px 0}
+#billBar{position:fixed;left:0;right:0;bottom:0;background:#0a7a42;color:#fff;padding:16px;text-align:center;font-size:19px;font-weight:bold}
+.note{color:#b00020;font-weight:bold}
+#billBox{display:none;border:2px dashed #0a7a42}
+.billLine{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee}
+</style></head><body>
+<header><h1>Ghar Bazar Hasilpur</h1>
+<p>Grocery aur Medicine ghar bethay mangwao</p>
+<p>Minimum order taqreeban Rs 1,000 | City delivery Rs 100</p>
+<p>Order time: Subah 9 baje se Raat 10 baje tak</p>
+<a class="call" href="tel:03291915789">Call Karein: 0329 1915789</a></header>
+
+<div class="box"><h2>Cheez Dhundein</h2>
+<input id="search" placeholder="Yahan likhein, maslan atta, panadol, sabun" oninput="filterItems()">
+<button class="big" onclick="monthly()">Monthly Rashan Package Select Karein</button>
+<p>Package me: Atta 20 kg, Ghee 2.5 kg, Cheeni 5 kg, Chawal 5 kg, Daal Chana 2 kg, Chai Patti, Namak, Surf</p></div>
+
+<div class="box"><h2>Grocery</h2><div id="grocery"></div></div>
+<div class="box"><h2>Zaroori Medicine</h2>
+<p>Prescription wali dawa ke liye doctor ki parchi WhatsApp par bhejni hogi.</p>
+<div id="medicine"></div></div>
+
+<div class="box"><h2>Aur koi cheez</h2>
+<textarea id="extra" placeholder="Jo cheez list me nahi hai yahan likhein"></textarea>
+<h2>Apki maloomat</h2>
+<input id="name" placeholder="Apka naam">
+<input id="phone" placeholder="Mobile number">
+<textarea id="address" placeholder="Ghar ka address, gali, mohalla, mashhoor jagah"></textarea>
+<button class="big" onclick="getLocation()">Meri Location Lein</button>
+<p id="locText"></p>
+<select id="area" onchange="calc()"><option value="100">City ke andar - Delivery Rs 100</option>
+<option value="0">City se bahir - Charges WhatsApp par confirm honge</option></select>
+<h3>Delivery kab chahiye?</h3>
+<select id="time"><option>Abhi / Jitni jaldi ho sake</option>
+<option>Aaj dopahar</option><option>Aaj sham</option>
+<option>Kal subah</option><option>Kal sham</option></select>
+<h3>Payment kese karenge?</h3>
+<select id="pay"><option>Cash on Delivery</option>
+<option>JazzCash</option><option>EasyPaisa</option></select>
+<h2>Bill</h2>
+<p>Cheezon ka total: <b>Rs <span id="subtotal">0</span></b></p>
+<p>Delivery: <b>Rs <span id="delivery">100</span></b></p>
+<h3>Kul total: Rs <span id="total">100</span></h3>
+<p class="note" id="msg"></p>
+<button class="big" id="orderBtn" onclick="showBill()">Order Karein, Bill Dekhein</button>
+<button class="big" onclick="toggleEdit()" id="editBtn">Rate Edit Karein (Sirf Mere Liye)</button>
+<button class="big" onclick="resetRates()" id="resetBtn" style="display:none;background:#b00020">Purane Rate Wapas Lao</button>
+</div>
+
+<div class="box" id="billBox">
+<h2 style="text-align:center;color:#0a7a42">Ghar Bazar Hasilpur</h2>
+<p style="text-align:center">Customer Bill</p>
+<p id="billInfo"></p>
+<div id="billItems"></div>
+<div class="billLine"><span>Cheezon ka total</span><b id="billSub"></b></div>
+<div class="billLine"><span>Delivery charges</span><b id="billDel"></b></div>
+<div class="billLine" style="font-size:20px"><span>Kul total</span><b id="billTotal"></b></div>
+<p>Shukriya, aap ka order mil gaya hai.</p>
+<button class="big" onclick="saveBill()">Bill Save Karein (Photo)</button>
+<button class="big" id="orderBtn2" style="background:#25D366" onclick="sendWhatsApp()">WhatsApp par Order Bhejein</button>
+</div>
+<div id="billBar">Kul Bill: Rs <span id="barTotal">100</span></div>
+
+<script>
+const grocery=[["Atta 10 kg",1250],["Atta 20 kg",2500],["Maida 1 kg",160],["Besan 1 kg",320],["Cheeni 1 kg",180],["Cheeni 5 kg",850],["Gur 1 kg",300],["Shakar 1 kg",220],["Ghee 1 kg",600],["Ghee 2.5 kg",1500],["Cooking Oil 1 litre",620],["Cooking Oil 5 litre",3100],["Chawal Basmati 1 kg",350],["Chawal Basmati 5 kg",1700],["Chawal 1 kg",320],["Daal Chana 1 kg",340],["Daal Chana 2 kg",680],["Daal Masoor 1 kg",300],["Daal Moong 1 kg",380],["Daal Mash 1 kg",480],["Kala Chana 1 kg",350],["Safed Chana 1 kg",400],["Lobia 1 kg",350],["Chai Patti",950],["Doodh 1 litre",220],["Dahi 1 kg",260],["Anday 12",360],["Chicken 1 kg",550],["Namak",60],["Lal Mirch Powder",200],["Haldi Powder",200],["Dhania Powder",200],["Garam Masala",250],["Kali Mirch",400],["Zeera",500],["Adrak",400],["Lehsan",450],["Pyaz 1 kg",120],["Aloo 1 kg",100],["Tamatar 1 kg",150],["Sabzi (naam neeche likhein)",200],["Kela 1 darjan",200],["Seb 1 kg",350],["Kharbooza",250],["Tarbooz",400],["Bread",130],["Biscuit",100],["Cake Rusk",250],["Jam",350],["Shehad",800],["Khajoor 1 kg",600],["Badam",2500],["Mungphali",600],["Sabun Nahane Wala",120],["Surf / Washing Powder",450],["Bartanon Wala Sabun",100],["Dish Wash Liquid",300],["Shampoo",450],["Toothpaste",250],["Toothbrush",100],["Tissue Paper",250],["Toilet Paper",200],["Pampers",1200],["Sanitary Pads",350],["Matchis",30],["Mombatti",100],["Battery Cell",150],["Mobile Load (neeche likhein)",100]];
+const medicine=[["Panadol Tablet (strip)",40],["Panadol Extra (strip)",65],["Calpol Syrup",130],["Brufen Tablet (strip)",60],["Brufen Syrup",135],["Disprin (strip)",50],["Flagyl Tablet (strip)",80],["Flagyl Syrup",160],["ORS Sachet",50],["ENO Sachet",40],["Risek / Omeprazole (strip)",250],["Motilium (strip)",150],["Avil Tablet (strip)",80],["Arinac Tablet (strip)",150],["Rigix / Cetirizine (strip)",120],["Benadryl Syrup",180],["Hydryllin Syrup",180],["Strepsils",100],["Vicks",250],["Saniplast Bandage",100],["Cotton",150],["Dettol",350],["Pyodine",250],["Thermometer",450],["Blood Pressure ki dawa (parchi lazmi)",500],["Sugar ki dawa (parchi lazmi)",500],["Antibiotic (parchi lazmi)",600],["Injection (parchi lazmi)",300],["Vitamin / Multivitamin",600],["Calcium Tablet",500],["Iron Tablet",400],["Eye Drops",250],["Ear Drops",250],["Dard ki Cream / Gel",350],["Zakham ki Cream",300]];
+let saved={};try{saved=JSON.parse(localStorage.getItem('gharBazarRates')||'{}')}catch(e){}
+let all=[...grocery,...medicine].map(x=>[x[0],saved[x[0]]||x[1]]);
+let qty=all.map(()=>0),loc="",editing=false,lastBill=null;
+function render(){
+document.getElementById('grocery').innerHTML='';document.getElementById('medicine').innerHTML='';
+all.forEach((p,i)=>{
+let id=i<grocery.length?'grocery':'medicine';
+let rate=editing?'<br><input class="rateInput" type="number" id="r'+i+'" value="'+p[1]+'">':'<br><span class="price">Rs '+p[1]+'</span>';
+document.getElementById(id).innerHTML+='<div class="item" data-name="'+p[0].toLowerCase()+'"><span>'+p[0]+rate+'</span><span><button onclick="ch('+i+',-1)">-</button> <b id="q'+i+'">'+qty[i]+'</b> <button onclick="ch('+i+',1)">+</button></span></div>';
+});calc();
+}
+function ch(i,d){qty[i]=Math.max(0,qty[i]+d);document.getElementById('q'+i).innerText=qty[i];calc();}
+function calc(){
+let sub=all.reduce((s,p,i)=>s+p[1]*qty[i],0);
+let del=Number(document.getElementById('area').value);
+document.getElementById('subtotal').innerText=sub;
+document.getElementById('delivery').innerText=del;
+document.getElementById('total').innerText=sub+del;
+document.getElementById('barTotal').innerText=sub+del;
+document.getElementById('msg').innerText=sub<1000?'Order ke liye kam se kam Rs 1,000 ki cheezein lein. Abhi Rs '+(1000-sub)+' aur chahiye.':'';
+return{sub,del};
+}
+function filterItems(){let s=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.item').forEach(e=>{e.style.display=e.dataset.name.includes(s)?'flex':'none';});}
+function monthly(){["Atta 20 kg","Ghee 2.5 kg","Cheeni 5 kg","Chawal Basmati 5 kg","Daal Chana 2 kg","Chai Patti","Namak","Surf / Washing Powder"].forEach(n=>{let i=all.findIndex(p=>p[0]==n);if(i>=0&&qty[i]==0)ch(i,1);});alert("Monthly package select ho gaya hai");}
+function getLocation(){if(!navigator.geolocation){alert("Location is mobile par nahi mil rahi");return;}document.getElementById('locText').innerText="Location li ja rahi hai...";navigator.geolocation.getCurrentPosition(p=>{loc="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;document.getElementById('locText').innerText="Location mil gayi hai";},()=>{document.getElementById('locText').innerText="Location nahi mili, address theek se likh dein";});}
+function toggleEdit(){
+if(editing){
+let obj={};all.forEach((p,i)=>{let v=Number(document.getElementById('r'+i).value);if(v>0){p[1]=v;obj[p[0]]=v;}});
+localStorage.setItem('gharBazarRates',JSON.stringify(obj));editing=false;
+document.getElementById('editBtn').innerText='Rate Edit Karein (Sirf Mere Liye)';
+document.getElementById('resetBtn').style.display='none';render();alert('Rate save ho gaye hain');
+}else{
+editing=true;document.getElementById('editBtn').innerText='Rate Save Karein';
+document.getElementById('resetBtn').style.display='block';render();
+window.scrollTo(0,0);alert('Ab har cheez ke neeche naya rate likho, phir neeche ja kar Rate Save Karein dabao');
+}
+}
+function resetRates(){localStorage.removeItem('gharBazarRates');location.reload();}
+function makeBill(){
+let{sub,del}=calc();
+let lines=[];all.forEach((p,i)=>{if(qty[i]>0)lines.push({name:p[0],qty:qty[i],price:p[1],total:p[1]*qty[i]});});
+let name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim(),address=document.getElementById('address').value.trim();
+if(lines.length==0&&!document.getElementById('extra').value.trim()){alert("Pehle koi cheez select karein");return null;}
+if(sub<1000){alert("Kam se kam Rs 1,000 ka order karein");return null;}
+if(!name||!phone||!address){alert("Naam, mobile number aur address lazmi likhein");return null;}
+return{lines,sub,del,total:sub+del,name,phone,address,extra:document.getElementById('extra').value,
+area:document.getElementById('area').selectedOptions[0].text,time:document.getElementById('time').value,
+pay:document.getElementById('pay').value,date:new Date().toLocaleString()};
+}
+function showBill(){
+let b=makeBill();if(!b)return;lastBill=b;
+document.getElementById('billInfo').innerHTML='<b>Naam:</b> '+b.name+'<br><b>Mobile:</b> '+b.phone+'<br><b>Address:</b> '+b.address+'<br><b>Time:</b> '+b.date+(b.extra?'<br><b>Aur cheez:</b> '+b.extra:'');
+document.getElementById('billItems').innerHTML=b.lines.map(x=>'<div class="billLine"><span>'+x.name+' x '+x.qty+'<br><small>Rs '+x.price+' each</small></span><b>Rs '+x.total+'</b></div>').join('');
+document.getElementById('billSub').innerText='Rs '+b.sub;
+document.getElementById('billDel').innerText='Rs '+b.del;
+document.getElementById('billTotal').innerText='Rs '+b.total;
+let box=document.getElementById('billBox');box.style.display='block';box.scrollIntoView({behavior:'smooth'});
+}
+function saveBill(){
+if(!lastBill){showBill();if(!lastBill)return;}
+let b=lastBill,c=document.createElement('canvas');c.width=700;c.height=420+(b.lines.length*42);
+let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+x.fillStyle='#0a7a42';x.font='bold 34px Arial';x.textAlign='center';x.fillText('Ghar Bazar Hasilpur',350,55);
+x.fillStyle='#000';x.font='22px Arial';x.fillText('Customer Bill',350,90);x.textAlign='left';
+let y=135;x.font='20px Arial';
+x.fillText('Naam: '+b.name,40,y);y+=32;x.fillText('Mobile: '+b.phone,40,y);y+=32;
+x.fillText('Address: '+b.address.substring(0,42),40,y);y+=42;
+b.lines.forEach(l=>{x.fillText(l.name.substring(0,30)+' x '+l.qty,40,y);x.textAlign='right';x.fillText('Rs '+l.total,660,y);x.textAlign='left';y+=42;});
+y+=10;x.fillText('Cheezon ka total',40,y);x.textAlign='right';x.fillText('Rs '+b.sub,660,y);x.textAlign='left';y+=38;
+x.fillText('Delivery charges',40,y);x.textAlign='right';x.fillText('Rs '+b.del,660,y);x.textAlign='left';y+=45;
+x.font='bold 28px Arial';x.fillText('Kul total',40,y);x.textAlign='right';x.fillText('Rs '+b.total,660,y);
+let a=document.createElement('a');a.download='Ghar-Bazar-Bill.png';a.href=c.toDataURL('image/png');a.click();
+}
+function sendWhatsApp(){
+if(!lastBill){showBill();if(!lastBill)return;}
+let b=lastBill;
+let text="Assalam o Alaikum, Ghar Bazar order\n\n"+b.lines.map(x=>x.name+" x "+x.qty+" = Rs "+x.total).join("\n")+"\nAur cheez: "+b.extra+"\n\nCheezon ka total: Rs "+b.sub+"\nDelivery: Rs "+b.del+"\nKul total: Rs "+b.total+"\n\n"+b.area+"\nDelivery time: "+b.time+"\nPayment: "+b.pay+"\n\nNaam: "+b.name+"\nMobile: "+b.phone+"\nAddress: "+b.address+"\nLocation: "+(loc||"Nahi bheji");
+window.open("https://wa.me/923291915789?text="+encodeURIComponent(text));}
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
