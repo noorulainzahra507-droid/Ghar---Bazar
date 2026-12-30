@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghar Bazar Hasilpur</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body{font-family:Arial;margin:0;background:#f4f4f4}
+header{background:#0a7a42;color:#fff;padding:20px;text-align:center}
+.box{background:#fff;margin:12px;padding:15px;border-radius:12px}
+.item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee}
+button{background:#0a7a42;color:#fff;border:0;padding:7px 13px;border-radius:8px;font-size:16px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;box-sizing:border-box;font-size:16px}
+.big{width:100%;padding:15px;font-size:17px;margin:6px 0}
+#orderBtn{background:#25D366}
+.call{background:#fff;color:#0a7a42;display:block;padding:12px;border-radius:8px;text-decoration:none;font-weight:bold}
+</style></head><body>
+<header><h1>Ghar Bazar Hasilpur</h1>
+<p>Grocery aur Medicine ghar bethay mangwao</p>
+<p>Minimum order taqreeban Rs 1,000 | City delivery Rs 100</p>
+<p>Order time: Subah 9 baje se Raat 10 baje tak</p>
+<a class="call" href="tel:03291915789">Call Karein: 0329 1915789</a></header>
+
+<div class="box"><h2>Cheez Dhundein</h2>
+<input id="search" placeholder="Yahan likhein, maslan atta, panadol, sabun" oninput="filterItems()">
+<button class="big" onclick="monthly()">Monthly Rashan Package Select Karein</button>
+<p>Package me: Atta 20 kg, Ghee 2.5 kg, Cheeni 5 kg, Chawal 5 kg, Daal Chana 2 kg, Chai Patti, Namak, Surf</p></div>
+
+<div class="box"><h2>Grocery</h2><div id="grocery"></div></div>
+<div class="box"><h2>Zaroori Medicine</h2>
+<p>Prescription wali dawa ke liye doctor ki parchi WhatsApp par bhejni hogi.</p>
+<div id="medicine"></div></div>
+
+<div class="box"><h2>Aur koi cheez</h2>
+<textarea id="extra" placeholder="Jo cheez list me nahi hai yahan likhein"></textarea>
+<h2>Apki maloomat</h2>
+<input id="name" placeholder="Apka naam">
+<input id="phone" placeholder="Mobile number">
+<textarea id="address" placeholder="Ghar ka address, gali, mohalla, mashhoor jagah"></textarea>
+<button class="big" onclick="getLocation()">Meri Location Lein</button>
+<p id="locText"></p>
+<select id="area"><option>City ke andar - Delivery Rs 100</option>
+<option>City se bahir - Charges WhatsApp par confirm honge</option></select>
+<h3>Delivery kab chahiye?</h3>
+<select id="time"><option>Abhi / Jitni jaldi ho sake</option>
+<option>Aaj dopahar</option><option>Aaj sham</option>
+<option>Kal subah</option><option>Kal sham</option></select>
+<h3>Payment kese karenge?</h3>
+<select id="pay"><option>Cash on Delivery</option>
+<option>JazzCash</option><option>EasyPaisa</option></select>
+<button class="big" id="orderBtn" onclick="sendOrder()">WhatsApp par Order Karein</button></div>
+
+<script>
+const grocery=["Atta 10 kg","Atta 20 kg","Maida 1 kg","Besan 1 kg","Cheeni 1 kg","Cheeni 5 kg","Gur 1 kg","Shakar 1 kg","Ghee 1 kg","Ghee 2.5 kg","Cooking Oil 1 litre","Cooking Oil 5 litre","Chawal Basmati 1 kg","Chawal Basmati 5 kg","Chawal 1 kg","Daal Chana 1 kg","Daal Chana 2 kg","Daal Masoor 1 kg","Daal Moong 1 kg","Daal Mash 1 kg","Kala Chana 1 kg","Safed Chana 1 kg","Lobia 1 kg","Chai Patti","Doodh 1 litre","Dahi 1 kg","Anday 12","Chicken 1 kg","Namak","Lal Mirch Powder","Haldi Powder","Dhania Powder","Garam Masala","Kali Mirch","Zeera","Adrak","Lehsan","Pyaz 1 kg","Aloo 1 kg","Tamatar 1 kg","Sabzi (naam neeche likhein)","Kela 1 darjan","Seb 1 kg","Kharbooza","Tarbooz","Bread","Biscuit","Cake Rusk","Jam","Shehad","Khajoor 1 kg","Badam","Mungphali","Sabun Nahane Wala","Surf / Washing Powder","Bartanon Wala Sabun","Dish Wash Liquid","Shampoo","Toothpaste","Toothbrush","Tissue Paper","Toilet Paper","Pampers","Sanitary Pads","Matchis","Mombatti","Battery Cell","Mobile Load (neeche likhein)"];
+const medicine=["Panadol Tablet","Panadol Extra","Calpol Syrup","Brufen Tablet","Brufen Syrup","Disprin","Flagyl Tablet","Flagyl Syrup","ORS Sachet","ENO Sachet","Risek / Omeprazole","Motilium","Avil Tablet","Arinac Tablet","Rigix / Cetirizine","Benadryl Syrup","Hydryllin Syrup","Strepsils","Vicks","Saniplast Bandage","Cotton","Dettol","Pyodine","Thermometer","Blood Pressure ki dawa (parchi lazmi)","Sugar ki dawa (parchi lazmi)","Antibiotic (parchi lazmi)","Injection (parchi lazmi)","Vitamin / Multivitamin","Calcium Tablet","Iron Tablet","Eye Drops","Ear Drops","Dard ki Cream / Gel","Zakham ki Cream"];
+let all=[...grocery,...medicine],qty=all.map(()=>0),loc="";
+function make(list,start,id){let b=document.getElementById(id);list.forEach((n,j)=>{let i=start+j;b.innerHTML+=`<div class="item" data-name="${n.toLowerCase()}"><span>${n}</span><span><button onclick="ch(${i},-1)">-</button> <b id="q${i}">0</b> <button onclick="ch(${i},1)">+</button></span></div>`;});}
+make(grocery,0,'grocery');make(medicine,grocery.length,'medicine');
+function ch(i,d){qty[i]=Math.max(0,qty[i]+d);document.getElementById('q'+i).innerText=qty[i];}
+function filterItems(){let s=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.item').forEach(e=>{e.style.display=e.dataset.name.includes(s)?'flex':'none';});}
+function monthly(){["Atta 20 kg","Ghee 2.5 kg","Cheeni 5 kg","Chawal Basmati 5 kg","Daal Chana 2 kg","Chai Patti","Namak","Surf / Washing Powder"].forEach(n=>{let i=all.indexOf(n);if(i>=0&&qty[i]==0)ch(i,1);});alert("Monthly package select ho gaya hai");}
+function getLocation(){if(!navigator.geolocation){alert("Location is mobile par nahi mil rahi");return;}document.getElementById('locText').innerText="Location li ja rahi hai...";navigator.geolocation.getCurrentPosition(p=>{loc="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;document.getElementById('locText').innerText="Location mil gayi hai";},()=>{document.getElementById('locText').innerText="Location nahi mili, address theek se likh dein";});}
+function sendOrder(){
+let lines=[];all.forEach((n,i)=>{if(qty[i]>0)lines.push(n+" x "+qty[i]);});
+let name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim(),address=document.getElementById('address').value.trim();
+if(lines.length==0&&!document.getElementById('extra').value.trim()){alert("Pehle koi cheez select karein");return;}
+if(!name||!phone||!address){alert("Naam, mobile number aur address lazmi likhein");return;}
+let text="Assalam o Alaikum, Ghar Bazar order\n\n"+lines.join("\n")+"\nAur cheez: "+document.getElementById('extra').value+"\n\n"+document.getElementById('area').value+"\nDelivery time: "+document.getElementById('time').value+"\nPayment: "+document.getElementById('pay').value+"\n\nNaam: "+name+"\nMobile: "+phone+"\nAddress: "+address+"\nLocation: "+(loc||"Nahi bheji")+"\n\nMeharbani karke rate confirm kar dein.";
+window.open("https://wa.me/923291915789?text="+encodeURIComponent(text));}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
