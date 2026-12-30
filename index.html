@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07823f">
+<link rel="manifest" href="manifest.json">
+<title>Ghar Bazar Hasilpur</title>
+<style>
+body{font-family:Arial;background:#f2f2f2;margin:0}
+.top{background:#07823f;color:#fff;text-align:center;padding:15px}
+.top h1{font-size:34px;margin:5px}
+.call{display:block;background:#fff;color:#07823f;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold}
+.install{width:100%;background:#ff9800;color:#fff;border:none;padding:15px;font-size:20px;font-weight:bold}
+.card{background:#fff;margin:15px;padding:15px;border-radius:15px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;font-size:17px}
+.green{width:100%;background:#07823f;color:#fff;border:none;padding:15px;font-size:20px;border-radius:10px}
+.tabs button{padding:10px;border:none;border-radius:20px;margin:3px;background:#ddd;font-size:16px}
+.item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:10px 0}
+.qty button{width:34px;height:34px;border:none;border-radius:50%;background:#07823f;color:#fff;font-size:20px}
+.qty span{margin:0 8px;font-size:18px}
+</style></head><body>
+<div class="top"><h1>🏠 Ghar Bazar</h1><p>HASILPUR - Grocery | Medicine | Sabun</p>
+<a class="call" href="tel:03291915789">📞 Call / WhatsApp: 03291915789</a></div>
+<button class="install" id="ins" style="display:none">📲 App Install Karein</button>
+<div class="card"><h2>🛒 Order Karein</h2>
+<input id="nm" placeholder="Apna Naam">
+<input id="ph" placeholder="Mobile Number">
+<textarea id="ad" placeholder="Ghar ka Pata"></textarea>
+<select id="tm"><option>Abhi Chahiye</option><option>Shaam Ko</option><option>Kal Subah</option></select>
+<p>Delivery: Rs 100 | Parchi Lazmi dawai ke liye WhatsApp par parchi ki photo bhejein</p></div>
+<div class="card"><input id="sr" placeholder="🔍 Cheez dhundo..." oninput="show()">
+<div class="tabs">
+<button onclick="ch='All';show()">Sab</button>
+<button onclick="ch='Grocery';show()">Grocery</button>
+<button onclick="ch='Medicine';show()">Medicine</button>
+<button onclick="ch='Sabun';show()">Sabun</button>
+<button onclick="ch='Package';show()">Package</button>
+</div><div id="list"></div>
+<h2 id="tot">Total: Rs 0</h2>
+<button class="green" onclick="ord()">✅ WhatsApp Par Order Bhejein</button></div>
+<script>
+var ch='All';
+var d="Atta 10kg,1750,Grocery|Atta 20kg,3400,Grocery|Maida 1kg,170,Grocery|Besan 1kg,300,Grocery|Suji 1kg,220,Grocery|Cheeni 1kg,130,Grocery|Gur 1kg,280,Grocery|Ghee 1kg,480,Grocery|Cooking Oil 1 Liter,520,Grocery|Chawal Basmati 1kg,350,Grocery|Chawal Sella 1kg,216,Grocery|Daal Masoor 1kg,266,Grocery|Daal Moong 1kg,349,Grocery|Daal Channa 1kg,320,Grocery|Daal Mash 1kg,550,Grocery|Kala Channa 1kg,380,Grocery|Safaid Channa 1kg,420,Grocery|Lobia 1kg,400,Grocery|Namak 1kg,60,Grocery|Laal Mirch 250g,250,Grocery|Haldi 250g,200,Grocery|Dhania Powder 250g,180,Grocery|Garam Masala 100g,250,Grocery|Kali Mirch 100g,300,Grocery|Chai Patti 250g,447,Grocery|Doodh 1 Liter,180,Grocery|Dahi 1kg,220,Grocery|Anday 1 Dozen,310,Grocery|Chicken 1kg,394,Grocery|Aloo 1kg,59,Grocery|Pyaz 1kg,104,Grocery|Tamatar 1kg,150,Grocery|Adrak 250g,200,Grocery|Lehsan 250g,250,Grocery|Hari Mirch 250g,80,Grocery|Lemon 1 Dozen,150,Grocery|Bread Bara,180,Grocery|Biscuit Packet,100,Grocery|Jam Bottle,350,Grocery|Ketchup Bottle,300,Grocery|Noodles Packet,80,Grocery|Macaroni 400g,250,Grocery|Khajoor 1kg,600,Grocery|Badam 250g,900,Grocery|Panadol Strip,38,Medicine|Panadol Extra Strip,63,Medicine|Panadol CF Strip,85,Medicine|Disprin Strip,35,Medicine|Arinac Strip,80,Medicine|Arinac Forte Strip,150,Medicine|ORS Sachet,30,Medicine|ENO Sachet,60,Medicine|Gaviscon Syrup,350,Medicine|Digene Tablet,120,Medicine|Strepsils,80,Medicine|Vicks Balm,180,Medicine|Burnol Cream,150,Medicine|Polyfax Cream,220,Medicine|Panadol Syrup Bachon Ka,155,Medicine|Brufen Syrup,180,Medicine|Calpol Syrup,160,Medicine|Hydryllin Syrup Khansi,200,Medicine|Benadryl Syrup,190,Medicine|Flagyl Tablet (Parchi Lazmi),120,Medicine|Augmentin Tablet (Parchi Lazmi),450,Medicine|Amoxil Capsule (Parchi Lazmi),250,Medicine|Ciprofloxacin (Parchi Lazmi),300,Medicine|Azithromycin (Parchi Lazmi),400,Medicine|Dicloran Tablet (Parchi Lazmi),150,Medicine|Brufen 400mg (Parchi Lazmi),180,Medicine|Ventolin Inhaler (Parchi Lazmi),550,Medicine|BP Ki Dawai (Parchi Lazmi),300,Medicine|Sugar Ki Dawai (Parchi Lazmi),350,Medicine|Safeguard Sabun,175,Sabun|Lux Sabun,150,Sabun|Surf Excel 500g,295,Sabun|Shampoo,250,Sabun|Monthly Rashan Package,8500,Package|Monthly Package Bara,15000,Package";
+var it=d.split('|').map(function(x){var p=x.split(',');return{name:p[0],price:+p[1],cat:p[2],qty:0}});
+function show(){var tt=0,h='';var s=document.getElementById('sr').value.toLowerCase();
+it.forEach(function(y,i){tt+=y.qty*y.price;
+if((ch=='All'||y.cat==ch)&&y.name.toLowerCase().indexOf(s)>=0){
+h+='<div class="item"><div><b>'+y.name+'</b><br>Rs '+y.price+'</div><div class="qty"><button onclick="it['+i+'].qty=Math.max(0,it['+i+'].qty-1);show()">-</button><span>'+y.qty+'</span><button onclick="it['+i+'].qty++;show()">+</button></div></div>';}});
+document.getElementById('list').innerHTML=h;
+document.getElementById('tot').innerHTML='Total: Rs '+(tt+(tt>0?100:0))+(tt>0?' (Delivery 100 shamil)':'');}
+function ord(){var m='Assalamualaikum! Ghar Bazar Order%0A';
+m+='Naam: '+document.getElementById('nm').value+'%0A';
+m+='Number: '+document.getElementById('ph').value+'%0A';
+m+='Pata: '+document.getElementById('ad').value+'%0A';
+m+='Time: '+document.getElementById('tm').value+'%0A';var tt=0;
+it.forEach(function(y){if(y.qty>0){m+=y.name+' x'+y.qty+' = Rs '+(y.qty*y.price)+'%0A';tt+=y.qty*y.price;}});
+m+='Delivery: Rs 100%0ATotal: Rs '+(tt+100);
+window.open('https://wa.me/923291915789?text='+m);}
+show();
+var dp;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.getElementById('ins').style.display='block';});
+document.getElementById('ins').onclick=function(){if(dp)dp.prompt();};
+</script></body></html>
